@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
+    <title>Zeytin Avcısı Bubbles - Motor Macerası</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Press Start 2P -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0f19;
+            font-family: 'Fredoka', sans-serif;
+            color: #ffffff;
+        }
+        .arcade-font {
+            font-family: 'Press Start 2P', monospace;
+        }
+        .neon-blue {
+            text-shadow: 0 0 8px #38bdf8, 0 0 16px #0284c7;
+        }
+        .neon-pink {
+            text-shadow: 0 0 8px #f472b6, 0 0 16px #db2777;
+        }
+        .neon-box {
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.35), inset 0 0 10px rgba(56, 189, 248, 0.2);
+        }
+        .dpad-btn {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 2px solid #38bdf8;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+            transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
+        }
+        .dpad-btn:active, .dpad-btn.active {
+            transform: scale(0.91);
+            background: linear-gradient(145deg, #0284c7, #0369a1);
+            border-color: #bae6fd;
+            box-shadow: 0 0 14px #38bdf8;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between h-screen w-screen bg-slate-950">
+
+    <!-- TOP HUD (Skor, Seviye, Can, Ses) -->
+    <header id="hud" class="w-full max-w-lg px-3 pt-2 pb-1 flex flex-col gap-1 z-10">
+        <div class="flex items-center justify-between bg-slate-900/90 border border-sky-500/40 rounded-2xl px-3 py-2 neon-box">
+            <!-- Skor -->
+            <div class="flex flex-col">
+                <span class="text-[10px] uppercase tracking-wider text-sky-400 font-bold">SKOR</span>
+                <span id="scoreDisplay" class="arcade-font text-sm sm:text-base text-yellow-300">0</span>
+            </div>
+
+            <!-- Seviye -->
+            <div class="flex flex-col items-center">
+                <span class="text-[10px] uppercase tracking-wider text-pink-400 font-bold">SEVİYE</span>
+                <span id="levelDisplay" class="arcade-font text-sm sm:text-base text-white">1 / 10</span>
+            </div>
+
+            <!-- Canlar & Kontroller -->
+            <div class="flex items-center gap-2">
+                <div id="livesDisplay" class="flex items-center gap-1" title="Canlar">
+                    <!-- Can ikonları JS ile doldurulacak -->
+                </div>
+                <button id="pauseBtn" class="p-2 rounded-xl bg-slate-800 border border-slate-600 hover:border-sky-400 active:scale-95 text-sky-300" aria-label="Duraklat">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <button id="muteBtn" class="p-2 rounded-xl bg-slate-800 border border-slate-600 hover:border-sky-400 active:scale-95 text-sky-300" aria-label="Sesi Aç/Kapat">
+                    <svg id="soundOnIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                    <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-400" fill="currentColor" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Pizza Turbo Süre Çubuğu -->
+        <div id="turboBarContainer" class="w-full h-3 bg-slate-900 rounded-full border border-amber-500/50 overflow-hidden opacity-0 transition-opacity duration-200 flex items-center px-0.5">
+            <div id="turboBarFill" class="h-2 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 w-full transition-all duration-75"></div>
+        </div>
+    </header>
+
+    <!-- MAIN GAME CANVAS CONTAINER -->
+    <main id="canvasContainer" class="relative flex-1 w-full max-w-lg flex items-center justify-center px-2 overflow-hidden">
+        <canvas id="gameCanvas" class="rounded-2xl border-2 border-sky-500/50 shadow-[0_0_25px_rgba(14,165,233,0.25)] bg-slate-950 touch-none"></canvas>
+
+        <!-- BAŞLANGIÇ / SEVİYE SEÇİM EKRANI (OVERLAY) -->
+        <div id="startOverlay" class="absolute inset-2 rounded-2xl bg-slate-950/92 backdrop-blur-md border border-sky-500/40 flex flex-col items-center justify-between p-4 z-20 overflow-y-auto">
+            <div class="text-center mt-1">
+                <div class="inline-block px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold mb-2">
+                    🛵 ANDROID ARCADE EDİSYONU
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-sky-300 neon-blue">
+                    ZEYTİN AVCISI<br><span class="text-pink-400 neon-pink">BUBBLES</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                    Motoruna atla, zeytinleri topla, pizzayla güçlen ve Şövalye Kuru Fasulyeleri yakala!
+                </p>
+            </div>
+
+            <!-- Karakter & İpuçları Kartı -->
+            <div class="w-full bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 my-2 grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="flex flex-col items-center justify-center p-1.5 bg-slate-800/60 rounded-xl">
+                    <span class="text-xl mb-1">🫒</span>
+                    <span class="font-bold text-emerald-300">Zeytinler</span>
+                    <span class="text-[10px] text-slate-400">+10 / +25 Puan</span>
+                </div>
+                <div class="flex flex-col items-center justify-center p-1.5 bg-slate-800/60 rounded-xl">
+                    <span class="text-xl mb-1">🍕</span>
+                    <span class="font-bold text-amber-300">Pizza Turbo</span>
+                    <span class="text-[10px] text-slate-400">Şövalye Yakala!</span>
+                </div>
+                <div class="flex flex-col items-center justify-center p-1.5 bg-slate-800/60 rounded-xl">
+                    <span class="text-xl mb-1">⚔️</span>
+                    <span class="font-bold text-rose-400">Fasulye Şövalye</span>
+                    <span class="text-[10px] text-slate-400">Devriye Gezer!</span>
+                </div>
+            </div>
+
+            <!-- 10 Seviye Seçici -->
+            <div class="w-full my-1">
+                <div class="flex items-center justify-between mb-1.5 px-1">
+                    <span class="text-xs font-bold text-sky-300 uppercase tracking-wider">Bölüm Seç (1 - 10)</span>
+                    <span id="selectedLevelLabel" class="text-xs font-bold text-pink-400">Seviye 1: Zeytin Bahçesi</span>
+                </div>
+                <div id="levelGrid" class="grid grid-cols-5 gap-2">
+                    <!-- 1'den 10'a butonlar JS ile üretilecek -->
+                </div>
+            </div>
+
+            <!-- Oyuna Başla Butonu -->
+            <button id="startBtn" class="w-full py-3.5 mt-2 rounded-2xl bg-gradient-to-r from-sky-400 via-blue-500 to-pink-500 hover:from-sky-300 hover:to-pink-400 text-slate-950 font-extrabold text-base sm:text-lg tracking-wide shadow-[0_0_20px_rgba(56,189,248,0.6)] active:scale-95 transition-all">
+                🏍️ OYUNA BAŞLA
+            </button>
+        </div>
+
+        <!-- DURAKLATMA / SEVİYE GEÇİŞ / OYUN BİTTİ MODALI -->
+        <div id="messageOverlay" class="hidden absolute inset-2 rounded-2xl bg-slate-950/90 backdrop-blur-md border border-sky-500/40 flex flex-col items-center justify-center p-5 text-center z-30">
+            <div id="modalEmoji" class="text-5xl mb-3 animate-bounce">🏆</div>
+            <h2 id="modalTitle" class="text-2xl sm:text-3xl font-extrabold text-sky-300 neon-blue mb-2">SEVİYE TAMAMLANDI!</h2>
+            <p id="modalSubtitle" class="text-sm text-slate-300 mb-4 max-w-xs">Harika sürüş Bubbles! Tüm zeytinleri topladın.</p>
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl px-6 py-3 mb-5">
+                <span class="text-xs text-slate-400 block">TOPLAM SKOR</span>
+                <span id="modalScore" class="arcade-font text-xl text-yellow-300">0</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
+                <button id="modalPrimaryBtn" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-base shadow-lg active:scale-95 transition-transform">
+                    SONRAKİ SEVİYE ➡️
+                </button>
+                <button id="modalMenuBtn" class="py-3 px-4 rounded-2xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-sm active:scale-95 transition-transform">
+                    BÖLÜMLER
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTTOM ANDROID TOUCH D-PAD CONTROLS -->
+    <footer id="controlsArea" class="w-full max-w-lg px-4 pb-3 pt-1 flex items-center justify-between z-10">
+        <!-- Sol Bilgi / Kaydırma İpucu -->
+        <div class="flex flex-col justify-center text-left max-w-[135px]">
+            <span class="text-[11px] font-bold text-sky-400">KONTROLLER</span>
+            <span class="text-[10px] text-slate-400 leading-tight mt-0.5">
+                Ekranda parmağını kaydır veya yön tuşlarını kullan!
+            </span>
+            <div id="levelThemeBadge" class="mt-1.5 inline-block px-2 py-0.5 rounded-lg bg-slate-900 border border-pink-500/40 text-[10px] font-bold text-pink-300 truncate">
+                Seviye 1: Zeytin Bahçesi
+            </div>
+        </div>
+
+        <!-- Ergonomik Arcade D-Pad -->
+        <div class="grid grid-cols-3 gap-1.5 w-36 h-36 sm:w-40 sm:h-40">
+            <div></div>
+            <button id="btnUp" class="dpad-btn rounded-2xl flex items-center justify-center text-sky-300" aria-label="Yukarı">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+            </button>
+            <div></div>
+
+            <button id="btnLeft" class="dpad-btn rounded-2xl flex items-center justify-center text-sky-300" aria-label="Sol">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-center">
+                <div class="w-3 h-3 rounded-full bg-pink-500/60"></div>
+            </div>
+            <button id="btnRight" class="dpad-btn rounded-2xl flex items-center justify-center text-sky-300" aria-label="Sağ">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <div></div>
+            <button id="btnDown" class="dpad-btn rounded-2xl flex items-center justify-center text-sky-300" aria-label="Aşağı">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div></div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * ZEYTİN AVCISI BUBBLES - MOTOR MACERASI
+         * Android & Web Mobil Uyumlu HTML5 Canvas Pac-Man Tarzı Arcade Oyun
+         * ============================================================================
+         */
+
+        // --- 1. WEB AUDIO API RETRO SES MOTORU ---
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.wakaToggle = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) { /* Ses hatasını yoksay */ }
+            }
+
+            playOlive(isGreen = false) {
+                this.wakaToggle = !this.wakaToggle;
+                if (isGreen) {
+                    this.playTone(580, 'sine', 0.09, 0.14, 880);
+                } else {
+                    const f = this.wakaToggle ? 340 : 440;
+                    this.playTone(f, 'triangle', 0.06, 0.1, f + 90);
+                }
+            }
+
+            playPizzaPower() {
+                if (this.muted || !this.ctx) return;
+                const notes = [440, 554, 659, 880, 1108];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 'square', 0.1, 0.12), i * 55);
+                });
+            }
+
+            playEatMonster() {
+                this.playTone(220, 'sawtooth', 0.25, 0.18, 780);
+            }
+
+            playCrash() {
+                this.playTone(300, 'sawtooth', 0.45, 0.2, 65);
+            }
+
+            playLevelWin() {
+                const notes = [523, 659, 784, 1046, 784, 1046];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 'triangle', 0.14, 0.15), i * 95);
+                });
+            }
+        }
+
+        const sfx = new SoundEngine();
+
+        // --- 2. 10 BENZERSİZ SEVİYE TASARIMI (17x19 Izgara) ---
+        // Harita Kodları:
+        // '#' = Duvar | '.' = Siyah Zeytin (10p) | 'o' = Yeşil Zeytin (25p)
+        // 'P' = Pizza Dilimi | 'B' = Bubbles | 'M' = Fasulye Şövalye | 'T' = Tünel
+        const LEVEL_CONFIGS = [
+            {
+                name: "Seviye 1: Zeytin Bahçesi",
+                wallColor: "#0ea5e9",
+                playerSpeed: 5.4,
+                monsterSpeed: 3.7,
+                turboDuration: 8.5,
+                monsterCount: 4,
+                map: [
+                    "#################",
+                    "#P..o.......o..P#",
+                    "#.###.##.##.###.#",
+                    "#...............#",
+                    "#.###.#.###.#.###",
+                    "#.....#..#..#...#",
+                    "#####.##.#.##.###",
+                    "    #....M....#  ",
+                    "#####.##.#.##.###",
+                    "T.......M.M.....T",
+                    "#####.##.#.##.###",
+                    "    #....M....#  ",
+                    "#####.##.#.##.###",
+                    "#.......#.#.....#",
+                    "#.###.###.###.###",
+                    "#..o.....B.....o#",
+                    "###.#.#.###.#.#.#",
+                    "#P....#..o..#..P#",
+                    "#################"
+                ]
+            },
+            {
+                name: "Seviye 2: Scooter Bulvarı",
+                wallColor: "#ec4899",
+                playerSpeed: 5.5,
+                monsterSpeed: 3.9,
+                turboDuration: 8.0,
+                monsterCount: 4,
+                map: [
+                    "#################",
+                    "#P..#...o...#..P#",
+                    "#.#.#.#####.#.#.#",
+                    "#.#...........#.#",
+                    "#.###.##.##.###.#",
+                    "#......#.#......#",
+                    "####.#.....#.####",
+                    "   #.##.M.##.#   ",
+                    "####....M....####",
+                    "T.....M...M.....T",
+                    "####.........####",
+                    "   #.###.###.#   ",
+                    "####.#.....#.####",
+                    "#......###......#",
+                    "#.####..B..####.#",
+                    "#o...#.....#...o#",
+                    "#.##.#.###.#.##.#",
+                    "#P......o......P#",
+                    "#################"
+                ]
+            },
+            {
+                name: "Seviye 3: Townsville Meydanı",
+                wallColor: "#8b5cf6",
+                playerSpeed: 5.6,
+                monsterSpeed: 4.1,
+                turboDuration: 7.5,
+                monsterCount: 4,
+                map: [
+                    "#################",
+                    "#P.o.........o.P#",
+                    "#.##.#######.##.#",
+                    "#....#.....#....#",
+                    "####.#.###.#.####",
+                    "#......#.#......#",
+                    "#.####.....####.#",
+                    "#....##.M.##....#",
+                    "####....M....####",
+                    "T.....M...M.....T",
+                    "####.........####",
+                    "#....#######....#",
+                    "#.####..B..####.#",
+                    "#......#.#......#",
+                    "####.#.###.#.####",
+                    "#o...#.....#...o#",
+                    "#.##.#######.##.#",
+                    "#P......o......P#",
+                    "#################"
+                ]
+            },
+            {
+                name: "Seviye 4: Pizza Kavşağı",
+                wallColor: "#f59e0b",
+                playerSpeed: 5.7,
+                monsterSpeed: 4.3,
+                turboDuration: 7.5,
+                monsterCount: 5,
+                map: [
+                    "#################",
+                    "#P....#...#....P#",
+                    "#.###.#.#.#.###.#",
+                    "#.#o..#.#.#..o#.#",
+                    "#.#.###...###.#.#",
+                    "#.......#.......#",
+                    "###.###.#.###.###",
+                    "  #...M...M...#  ",
+                    "###.#.#####.#.###",
+                    "T...#...M...#...T",
+                    "###.#.#####.#.###",
+                    "  #...M...M...#  ",
+                    "###.###.#.###.###",
+                    "#.......B.......#",
+                    "#.#.###...###.#.#",
+                    "#.#o..#.#.#..o#.#",
+                    "#.###.#.#.#.###.#",
+                    "#P....#...#....P#",
+                    "#################"
+                ]
+            },
+            {
+                name: "Seviye 5: Fasulye Kalesi",
+                wallColor: "#10b981",
+                playerSpeed: 5.8,
+                monsterSpeed: 4.5,
+                turboDuration: 7.0,
+                monsterCount: 5,
+                map: [
+                    "#################",
+                    "#P.o...###...o.P#",
+                    "#.##.#.....#.##.#",
+                    "#....#.###.#....#",
+                    "####.#..#..#.####",
+                    "#.......#.......#",
+                    "#.#####.#.#####.#",
+                    "#...M.......M...#",
+                    "###.##.###.##.###",
+                    "T.......M.......T",
+                    "###.##.###.##.###",
+                    "#...M.......M...#",
+                    "#.#####.#.#####.#",
+                    "#.......B.......#",
+                    "####.#..#..#.####",
+                    "#....#.###.#....#",
+                    "#.##.#.....#.##.#",
+                    "#P.o...###...o.P#",
+                    "#################"
+                ]
+            },
+            {
+                name: "Seviye 6: Neon Tüneli",
+                wallColor: "#06b6d4",
+                playerSpeed: 5.9,
+                monsterSpeed: 4.6,
+                turboDuration: 6.5,
+                monsterCount: 5,
+                map: [
+                    "#################",
+                    "#P......#......P#",
+                    "#.#####.#.#####.#",
+                    "#.#o.........o#.#",
+                    "#.#.###.#.###.#.#",
+                    "#.....#.#.#.....#",
+                    "#####.#...#.#####",
+                    "T.....##M##.....T",
+                    "#####...M...#####",
+                    "#.....M...M.....#",
+                    "#.###.#####.###.#",
+                    "#...#...B...#...#",
+                    "#.#.###...###.#.#",
+                    "#.#.....#.....#.#",
+                    "#.#####.#.#####.#",
+                    "#o......#......o#",
+                    "#.###.#####.###.#",
+                    "#P......o......P#",
+                    "#################"
+                ]
+            },
+            {
+                name: "Seviye 7: Şövalye Arenası",
+                wallColor: "#f43f5e",
+                playerSpeed: 6.0,
+                monsterSpeed: 4.8,
+                turboDuration: 6.5,
+                monsterCount: 5,
+                map: [
+                    "#################",
+                    "#P.o..#...#..o.P#",
+                    "#.##..#.#.#..##.#",
+                    "#.......#.......#",
+                    "#.#####...#####.#",
+                    "#.....#.M.#.....#",
+                    "###.#.#...#.#.###",
+                    "  #.#.##M##.#.#  ",
+                    "###.....M.....###",
+                    "T...M...#...M...T",
+                    "###.....#.....###",
+                    "  #.###...###.#  ",
+                    "###.#...B...#.###",
+                    "#.....#####.....#",
+                    "#.###.......###.#",
+                    "#o..#.#####.#..o#",
+                    "#.#.#.......#.#.#",
+                    "#P.....o.o.....P#",
+                    "#################"
+                ]
+            },
+            {
+                name: "Seviye 8: Turbo Otoyolu",
+                wallColor: "#a855f7",
+                playerSpeed: 6.1,
+                monsterSpeed: 5.0,
+                turboDuration: 6.0,
+                monsterCount: 6,
+                map: [
+                    "#################",
+                    "#P..o.......o..P#",
+                    "#.#.#########.#.#",
+                    "#.#...........#.#",
+                    "#.#.###.#.###.#.#",
+                    "#...#...#...#...#",
+                    "###.#.##M##.#.###",
+                    "T.....M...M.....T",
+                    "###.#.##M##.#.###",
+                    "#...#...M...#...#",
+                    "#.#.###.#.###.#.#",
+                    "#.#.....B.....#.#",
+                    "#.#.#########.#.#",
+                    "#...............#",
+                    "#.###.#####.###.#",
+                    "#o..#...#...#..o#",
+                    "#.#.###.#.###.#.#",
+                    "#P......o......P#",
+                    "#################"
+                ]
+            },
+            {
+                name: "Seviye 9: Çelik Labirent",
+                wallColor: "#eab308",
+                playerSpeed: 6.1,
+                monsterSpeed: 5.1,
+                turboDuration: 5.5,
+                monsterCount: 6,
+                map: [
+                    "#################",
+                    "#P....#...#....P#",
+                    "#.###.#.#.#.###.#",
+                    "#o..#...#...#..o#",
+                    "#.#.#####.#####.#",
+                    "#.#.....M.....#.#",
+                    "#.###.##.##.###.#",
+                    "T.....M...M.....T",
+                    "#.###.##.##.###.#",
+                    "#.#.....M.....#.#",
+                    "#.#.#####.#####.#",
+                    "#o..#...B...#..o#",
+                    "#.###.#.#.#.###.#",
+                    "#.....#...#.....#",
+                    "#.#####.#.#####.#",
+                    "#.......#.......#",
+                    "#.###.#####.###.#",
+                    "#P.o.........o.P#",
+                    "#################"
+                ]
+            },
+            {
+                name: "Seviye 10: Büyük Final!",
+                wallColor: "#d946ef",
+                playerSpeed: 6.2,
+                monsterSpeed: 5.3,
+                turboDuration: 5.0,
+                monsterCount: 6,
+                map: [
+                    "#################",
+                    "#P.o.#.....#.o.P#",
+                    "#.##.#.###.#.##.#",
+                    "#......#.#......#",
+                    "#.####.....####.#",
+                    "#....###.###....#",
+                    "####..M.M.M..####",
+                    "T.......#.......T",
+                    "####..M.M.M..####",
+                    "#....###.###....#",
+                    "#.####..B..####.#",
+                    "#......#.#......#",
+                    "#.##.#.###.#.##.#",
+                    "#..o.#.....#.o..#",
+                    "#.####.###.####.#",
+                    "#......#.#......#",
+                    "#.##.#.....#.##.#",
+                    "#P.o.#######.o.P#",
+                    "#################"
+                ]
+            }
+        ];
+
+        // --- 3. OYUN DURUMU VE SABİTLER ---
+        const COLS = 17;
+        const ROWS = 19;
+
+        const DIRS = {
+            NONE:  { x: 0,  y: 0,  name: 'NONE' },
+            UP:    { x: 0,  y: -1, name: 'UP' },
+            DOWN:  { x: 0,  y: 1,  name: 'DOWN' },
+            LEFT:  { x: -1, y: 0,  name: 'LEFT' },
+            RIGHT: { x: 1,  y: 0,  name: 'RIGHT' }
+        };
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+
+        // DOM Referansları
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const livesDisplay = document.getElementById('livesDisplay');
+        const turboBarContainer = document.getElementById('turboBarContainer');
+        const turboBarFill = document.getElementById('turboBarFill');
+        const startOverlay = document.getElementById('startOverlay');
+        const messageOverlay = document.getElementById('messageOverlay');
+        const levelThemeBadge = document.getElementById('levelThemeBadge');
+
+        let tileSize = 24;
+        let gameState = 'MENU'; // MENU, PLAYING, PAUSED, LEVEL_CLEAR, GAME_OVER, VICTORY
+        let currentLevelIdx = 0;
+        let selectedStartLevel = 0;
+        let score = 0;
+        let lives = 3;
+        let grid = [];
+        let totalOlives = 0;
+        let collectedOlives = 0;
+        let turboTimer = 0;
+        let maxTurboTimer = 8;
+        let globalTime = 0;
+        let lastFrameTime = 0;
+
+        let player = {
+            x: 8,
+            y: 15,
+            spawnX: 8,
+            spawnY: 15,
+            dir: DIRS.NONE,
+            nextDir: DIRS.NONE,
+            facing: 1,
+            speed: 5.4,
+            invulnTimer: 0
+        };
+
+        let monsters = [];
+        let particles = [];
+        let floatingTexts = [];
+
+        // --- 4. EKRAN BOYUTLANDIRMA (RESPONSIVE CANVAS) ---
+        function resizeCanvas() {
+            const rect = canvasContainer.getBoundingClientRect();
+            const availW = rect.width - 12;
+            const availH = rect.height - 12;
+            tileSize = Math.max(14, Math.floor(Math.min(availW / COLS, availH / ROWS)));
+            canvas.width = tileSize * COLS;
+            canvas.height = tileSize * ROWS;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // --- 5. SEVİYE SEÇİCİ VE HUD GÜNCELLEME ---
+        function buildLevelSelector() {
+            const levelGrid = document.getElementById('levelGrid');
+            const selectedLabel = document.getElementById('selectedLevelLabel');
+            levelGrid.innerHTML = '';
+
+            LEVEL_CONFIGS.forEach((cfg, idx) => {
+                const btn = document.createElement('button');
+                btn.textContent = idx + 1;
+                btn.className = `py-2 rounded-xl font-bold text-sm border transition-all active:scale-95 ${
+                    idx === selectedStartLevel
+                        ? 'bg-sky-400 text-slate-950 border-white shadow-[0_0_12px_#38bdf8]'
+                        : 'bg-slate-800/90 text-slate-200 border-slate-600 hover:border-sky-400'
+                }`;
+                btn.addEventListener('click', () => {
+                    selectedStartLevel = idx;
+                    selectedLabel.textContent = cfg.name;
+                    buildLevelSelector();
+                });
+                levelGrid.appendChild(btn);
+            });
+        }
+
+        function updateHUD() {
+            scoreDisplay.textContent = score;
+            levelDisplay.textContent = `${currentLevelIdx + 1} / ${LEVEL_CONFIGS.length}`;
+            levelThemeBadge.textContent = LEVEL_CONFIGS[currentLevelIdx].name;
+
+            // Can ikonları (Mini Bubbles kalp/motor rozeti)
+            livesDisplay.innerHTML = '';
+            for (let i = 0; i < Math.max(0, lives); i++) {
+                const badge = document.createElement('span');
+                badge.className = 'text-sm sm:text-base drop-shadow';
+                badge.textContent = '🩵';
+                livesDisplay.appendChild(badge);
+            }
+
+            // Pizza Turbo Bar
+            if (turboTimer > 0) {
+                turboBarContainer.classList.remove('opacity-0');
+                const pct = Math.max(0, Math.min(100, (turboTimer / maxTurboTimer) * 100));
+                turboBarFill.style.width = `${pct}%`;
+            } else {
+                turboBarContainer.classList.add('opacity-0');
+            }
+        }
+
+        // --- 6. SEVİYE YÜKLEME ---
+        function loadLevel(idx) {
+            currentLevelIdx = idx;
+            const cfg = LEVEL_CONFIGS[idx];
+            maxTurboTimer = cfg.turboDuration;
+            turboTimer = 0;
+            totalOlives = 0;
+            collectedOlives = 0;
+            particles = [];
+            floatingTexts = [];
+            grid = [];
+
+            const monsterSpawns = [];
+
+            for (let r = 0; r < ROWS; r++) {
+                const rowArr = [];
+                const line = cfg.map[r] || "#################";
+                for (let c = 0; c < COLS; c++) {
+                    const ch = line[c] || ' ';
+                    if (ch === '.' || ch === 'o') {
+                        totalOlives++;
+                        rowArr.push(ch);
+                    } else if (ch === 'B') {
+                        player.spawnX = c;
+                        player.spawnY = r;
+                        rowArr.push(' ');
+                    } else if (ch === 'M') {
+                        monsterSpawns.push({ x: c, y: r });
+                        rowArr.push(' ');
+                    } else {
+                        rowArr.push(ch);
+                    }
+                }
+                grid.push(rowArr);
+            }
+
+            if (monsterSpawns.length === 0) {
+                monsterSpawns.push({ x: 8, y: 9 });
+            }
+
+            resetPositions(monsterSpawns, cfg);
+            updateHUD();
+        }
+
+        function resetPositions(monsterSpawns = null, cfg = LEVEL_CONFIGS[currentLevelIdx]) {
+            player.x = player.spawnX;
+            player.y = player.spawnY;
+            player.dir = DIRS.NONE;
+            player.nextDir = DIRS.NONE;
+            player.facing = 1;
+            player.speed = cfg.playerSpeed;
+            player.invulnTimer = 1.2;
+
+            if (monsterSpawns) {
+                const knightVariants = [
+                    { name: "Kızıl Şövalye", body: "#991b1b", highlight: "#ef4444", plume: "#ef4444", shield: "#dc2626" },
+                    { name: "Turkuaz Şövalye", body: "#155e75", highlight: "#06b6d4", plume: "#22d3ee", shield: "#0891b2" },
+                    { name: "Pembe Şövalye", body: "#9d174d", highlight: "#ec4899", plume: "#f472b6", shield: "#db2777" },
+                    { name: "Turuncu Şövalye", body: "#9a3412", highlight: "#f97316", plume: "#fb923c", shield: "#ea580c" },
+                    { name: "Mor Şövalye", body: "#581c87", highlight: "#a855f7", plume: "#c084fc", shield: "#9333ea" },
+                    { name: "Altın Şövalye", body: "#854d0e", highlight: "#eab308", plume: "#facc15", shield: "#ca8a04" }
+                ];
+
+                monsters = [];
+                for (let i = 0; i < cfg.monsterCount; i++) {
+                    const sp = monsterSpawns[i % monsterSpawns.length];
+                    const variant = knightVariants[i % knightVariants.length];
+                    // Doğduğu noktada yatay mı yoksa dikey mi daha uzun koridor var kontrol et
+                    const horizOpen = [DIRS.LEFT, DIRS.RIGHT].filter(d => canMoveFrom(sp.x, sp.y, d));
+                    const vertOpen = [DIRS.UP, DIRS.DOWN].filter(d => canMoveFrom(sp.x, sp.y, d));
+                    let axis = 'H';
+                    let initialDir = DIRS.RIGHT;
+
+                    if (horizOpen.length > 0 && (i % 2 === 0 || vertOpen.length === 0)) {
+                        axis = 'H';
+                        initialDir = horizOpen[i % horizOpen.length];
+                    } else if (vertOpen.length > 0) {
+                        axis = 'V';
+                        initialDir = vertOpen[i % vertOpen.length];
+                    }
+
+                    monsters.push({
+                        x: sp.x,
+                        y: sp.y,
+                        spawnX: sp.x,
+                        spawnY: sp.y,
+                        axis: axis, // 'H' = Sadece Yatay Devriye, 'V' = Sadece Dikey Devriye
+                        dir: initialDir,
+                        facing: initialDir.x < 0 ? -1 : 1,
+                        speed: cfg.monsterSpeed * 0.85,
+                        bodyColor: variant.body,
+                        highlight: variant.highlight,
+                        plumeColor: variant.plume,
+                        shieldColor: variant.shield,
+                        eatenCooldown: 0
+                    });
+                }
+            } else {
+                monsters.forEach((m, i) => {
+                    m.x = m.spawnX;
+                    m.y = m.spawnY;
+                    const axisDirs = m.axis === 'H' ? [DIRS.LEFT, DIRS.RIGHT] : [DIRS.UP, DIRS.DOWN];
+                    const openDirs = axisDirs.filter(d => canMoveFrom(m.spawnX, m.spawnY, d));
+                    m.dir = openDirs.length > 0 ? openDirs[i % openDirs.length] : axisDirs[0];
+                    m.eatenCooldown = 0;
+                });
+            }
+        }
+
+        // --- 7. HAREKET VE ÇARPIŞMA MANTIĞI (SIFIR SIKIŞMA MOTORU) ---
+        function isWalkable(col, row) {
+            if (row < 0 || row >= ROWS) return false;
+            if (col < 0 || col >= COLS) return true;
+            return grid[row][col] !== '#';
+        }
+
+        function canMoveFrom(col, row, dir) {
+            if (!dir || (dir.x === 0 && dir.y === 0)) return false;
+            return isWalkable(col + dir.x, row + dir.y);
+        }
+
+        function addFloatingText(x, y, text, color = "#fde047") {
+            floatingTexts.push({
+                x: (x + 0.5) * tileSize,
+                y: (y + 0.5) * tileSize,
+                text,
+                color,
+                life: 0.9
+            });
+        }
+
+        function spawnExhaust(x, y, isTurbo) {
+            if (Math.random() > 0.55) return;
+            particles.push({
+                x: (x + 0.5) * tileSize - player.facing * (tileSize * 0.35),
+                y: (y + 0.65) * tileSize + (Math.random() - 0.5) * 4,
+                vx: -player.facing * (15 + Math.random() * 20),
+                vy: (Math.random() - 0.5) * 12,
+                size: isTurbo ? 4 + Math.random() * 4 : 2.5 + Math.random() * 2.5,
+                color: isTurbo
+                    ? ['#f59e0b', '#ef4444', '#38bdf8', '#f472b6'][Math.floor(Math.random() * 4)]
+                    : 'rgba(203, 213, 225, 0.65)',
+                life: isTurbo ? 0.35 : 0.45
+            });
+        }
+
+        function updatePlayer(dt) {
+            if (player.invulnTimer > 0) player.invulnTimer -= dt;
+
+            const currentSpeed = turboTimer > 0 ? player.speed * 1.25 : player.speed;
+            let stepRemaining = currentSpeed * dt;
+
+            // Adım adım alt-kare (sub-step) hareketi: Kavşakları asla atlamaz, asla duvara sıkışmaz
+            while (stepRemaining > 0.0001) {
+                const centerCol = Math.round(player.x);
+                const centerRow = Math.round(player.y);
+                const distToCenter = Math.hypot(player.x - centerCol, player.y - centerRow);
+
+                // 1) İstenen yön (nextDir) şu anki karede müsait mi kontrol et
+                if (player.nextDir !== DIRS.NONE) {
+                    const isReverse =
+                        player.dir !== DIRS.NONE &&
+                        player.nextDir.x === -player.dir.x &&
+                        player.nextDir.y === -player.dir.y;
+
+                    // Ters yöne U-dönüşü her an serbesttir
+                    if (isReverse) {
+                        player.dir = player.nextDir;
+                        player.nextDir = DIRS.NONE;
+                        if (player.dir.x !== 0) player.facing = player.dir.x;
+                    }
+                    // Duruyorsak veya kavşak merkezine çok yakınsak ve istenen yön açıksa anında dön
+                    else if (distToCenter <= 0.25 && canMoveFrom(centerCol, centerRow, player.nextDir)) {
+                        player.x = centerCol;
+                        player.y = centerRow;
+                        player.dir = player.nextDir;
+                        player.nextDir = DIRS.NONE;
+                        if (player.dir.x !== 0) player.facing = player.dir.x;
+                    }
+                }
+
+                // 2) Eğer hareket yönü yoksa bu karede daha fazla ilerleme
+                if (player.dir === DIRS.NONE) {
+                    break;
+                }
+
+                // 3) Mevcut yönde bir sonraki kare merkezine ne kadar mesafe var?
+                let distToNextCenter = 0;
+                if (player.dir.x > 0) {
+                    distToNextCenter = player.x < centerCol ? centerCol - player.x : (centerCol + 1) - player.x;
+                } else if (player.dir.x < 0) {
+                    distToNextCenter = player.x > centerCol ? player.x - centerCol : player.x - (centerCol - 1);
+                } else if (player.dir.y > 0) {
+                    distToNextCenter = player.y < centerRow ? centerRow - player.y : (centerRow + 1) - player.y;
+                } else if (player.dir.y < 0) {
+                    distToNextCenter = player.y > centerRow ? player.y - centerRow : player.y - (centerRow - 1);
+                }
+
+                // Eğer tam merkezdeysek ve önümüz duvar ise dur
+                if (distToCenter < 0.01 && !canMoveFrom(centerCol, centerRow, player.dir)) {
+                    player.x = centerCol;
+                    player.y = centerRow;
+                    player.dir = DIRS.NONE;
+                    break;
+                }
+
+                // Bir sonraki merkeze kadar olan mesafeyi aşmayacak şekilde adım at
+                const moveStep = Math.min(stepRemaining, Math.max(0.01, distToNextCenter));
+                player.x += player.dir.x * moveStep;
+                player.y += player.dir.y * moveStep;
+                stepRemaining -= moveStep;
+
+                // Hareket edilmeyen ekseni koridorun tam ortasına sabitle
+                if (player.dir.x !== 0) player.y = Math.round(player.y);
+                if (player.dir.y !== 0) player.x = Math.round(player.x);
+
+                // Yeni ulaşılan kare merkezini kontrol et (otomatik kavşak dönüşü)
+                const newCol = Math.round(player.x);
+                const newRow = Math.round(player.y);
+                if (Math.hypot(player.x - newCol, player.y - newRow) < 0.02) {
+                    player.x = newCol;
+                    player.y = newRow;
+
+                    // Hafızada bekleyen yön bu kavşakta açıldıysa hemen dön!
+                    if (player.nextDir !== DIRS.NONE && canMoveFrom(newCol, newRow, player.nextDir)) {
+                        player.dir = player.nextDir;
+                        player.nextDir = DIRS.NONE;
+                        if (player.dir.x !== 0) player.facing = player.dir.x;
+                    }
+                    // Önümüz kapalıysa dur
+                    else if (!canMoveFrom(newCol, newRow, player.dir)) {
+                        player.dir = DIRS.NONE;
+                        break;
+                    }
+                }
+            }
+
+            if (player.dir !== DIRS.NONE) {
+                spawnExhaust(player.x, player.y, turboTimer > 0);
+            }
+
+            // Yan Tünel Işınlanması
+            if (player.x < -0.6) player.x = COLS - 0.4;
+            if (player.x > COLS - 0.4) player.x = -0.6;
+
+            // Hücre içi eşya toplama
+            const col = Math.round(player.x);
+            const row = Math.round(player.y);
+            if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
+                const cell = grid[row][col];
+                if (cell === '.') {
+                    grid[row][col] = ' ';
+                    score += 10;
+                    collectedOlives++;
+                    sfx.playOlive(false);
+                    updateHUD();
+                } else if (cell === 'o') {
+                    grid[row][col] = ' ';
+                    score += 25;
+                    collectedOlives++;
+                    sfx.playOlive(true);
+                    addFloatingText(col, row, "+25", "#4ade80");
+                    updateHUD();
+                } else if (cell === 'P') {
+                    grid[row][col] = ' ';
+                    score += 50;
+                    turboTimer = maxTurboTimer;
+                    sfx.playPizzaPower();
+                    addFloatingText(col, row, "PIZZA TURBO!", "#fb923c");
+                    updateHUD();
+                }
+            }
+
+            // Bölüm Bitti mi Kontrolü
+            if (collectedOlives >= totalOlives) {
+                sfx.playLevelWin();
+                if (currentLevelIdx < LEVEL_CONFIGS.length - 1) {
+                    gameState = 'LEVEL_CLEAR';
+                    showModal(
+                        "🎉",
+                        `SEVİYE ${currentLevelIdx + 1} TAMAM!`,
+                        "Süpersin Bubbles! Tüm zeytinleri topladın. Sıradaki pist daha hızlı!",
+                        "SONRAKİ SEVİYE ➡️"
+                    );
+                } else {
+                    gameState = 'VICTORY';
+                    showModal(
+                        "👑",
+                        "ŞAMPİYON BUBBLES!",
+                        "10 seviyenin tamamını bitirdin ve Şövalye Kuru Fasulye ordusunu yendin!",
+                        "BAŞTAN OYNA 🔄"
+                    );
+                }
+            }
+        }
+
+        function updateMonsters(dt) {
+            const isScared = turboTimer > 0;
+
+            monsters.forEach((m) => {
+                if (m.eatenCooldown > 0) {
+                    m.eatenCooldown -= dt;
+                    return;
+                }
+
+                const spd = isScared ? m.speed * 0.7 : m.speed;
+                let stepRemaining = spd * dt;
+
+                while (stepRemaining > 0.0001) {
+                    const centerCol = Math.round(m.x);
+                    const centerRow = Math.round(m.y);
+                    const distToCenter = Math.hypot(m.x - centerCol, m.y - centerRow);
+
+                    // Tam kare merkezindeysek sadece kendi ekseninde (yatay veya dikey) devam et, duvar varsa geri dön
+                    if (distToCenter < 0.01) {
+                        m.x = centerCol;
+                        m.y = centerRow;
+
+                        // Eğer önü kapalıysa kendi ekseninde tam ters yöne dön
+                        if (!canMoveFrom(centerCol, centerRow, m.dir)) {
+                            const reverseDir = { x: -m.dir.x, y: -m.dir.y, name: 'REV' };
+                            if (canMoveFrom(centerCol, centerRow, reverseDir)) {
+                                m.dir = reverseDir;
+                            } else {
+                                // Tek karelik sıkışık bir yerdeyse diğer eksene geç
+                                const fallbackDirs = [DIRS.LEFT, DIRS.RIGHT, DIRS.UP, DIRS.DOWN].filter(d => canMoveFrom(centerCol, centerRow, d));
+                                if (fallbackDirs.length > 0) {
+                                    m.dir = fallbackDirs[0];
+                                    m.axis = m.dir.x !== 0 ? 'H' : 'V';
+                                } else {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    if (!m.dir || (m.dir.x === 0 && m.dir.y === 0)) break;
+
+                    // Bir sonraki kare merkezine olan mesafeyi hesapla
+                    let distToNextCenter = 0;
+                    if (m.dir.x > 0) {
+                        distToNextCenter = m.x < centerCol ? centerCol - m.x : (centerCol + 1) - m.x;
+                    } else if (m.dir.x < 0) {
+                        distToNextCenter = m.x > centerCol ? m.x - centerCol : m.x - (centerCol - 1);
+                    } else if (m.dir.y > 0) {
+                        distToNextCenter = m.y < centerRow ? centerRow - m.y : (centerRow + 1) - m.y;
+                    } else if (m.dir.y < 0) {
+                        distToNextCenter = m.y > centerRow ? m.y - centerRow : m.y - (centerRow - 1);
+                    }
+
+                    const moveStep = Math.min(stepRemaining, Math.max(0.015, distToNextCenter));
+                    m.x += m.dir.x * moveStep;
+                    m.y += m.dir.y * moveStep;
+                    stepRemaining -= moveStep;
+
+                    if (m.dir.x !== 0) {
+                        m.y = Math.round(m.y);
+                        m.facing = m.dir.x;
+                    }
+                    if (m.dir.y !== 0) {
+                        m.x = Math.round(m.x);
+                    }
+
+                    // Yeni kare merkezine ulaştıysa tam hizala
+                    const newCol = Math.round(m.x);
+                    const newRow = Math.round(m.y);
+                    if (Math.hypot(m.x - newCol, m.y - newRow) < 0.015) {
+                        m.x = newCol;
+                        m.y = newRow;
+                    }
+                }
+
+                // Yan tünel geçişi
+                if (m.x < -0.6) m.x = COLS - 0.4;
+                if (m.x > COLS - 0.4) m.x = -0.6;
+
+                // Yürüyüş tozu efekti
+                if (Math.random() < 0.04) {
+                    particles.push({
+                        x: (m.x + 0.5) * tileSize,
+                        y: (m.y + 0.85) * tileSize,
+                        vx: (Math.random() - 0.5) * 10,
+                        vy: 6 + Math.random() * 6,
+                        size: 2.5,
+                        color: isScared ? 'rgba(56, 189, 248, 0.5)' : 'rgba(226, 232, 240, 0.35)',
+                        life: 0.35
+                    });
+                }
+
+                // Bubbles ile çarpışma kontrolü
+                const hitDist = Math.hypot(m.x - player.x, m.y - player.y);
+                if (hitDist < 0.62) {
+                    if (isScared) {
+                        sfx.playEatMonster();
+                        score += 200;
+                        addFloatingText(m.x, m.y, "+200 HAM!", "#38bdf8");
+                        m.x = m.spawnX;
+                        m.y = m.spawnY;
+                        m.eatenCooldown = 2.0;
+                        updateHUD();
+                    } else if (player.invulnTimer <= 0) {
+                        sfx.playCrash();
+                        lives--;
+                        updateHUD();
+                        if (lives <= 0) {
+                            gameState = 'GAME_OVER';
+                            showModal(
+                                "⚔️",
+                                "OYUN BİTTİ!",
+                                "Fasulye Şövalyeleri motorunu durdurdu! Tekrar denemeye ne dersin?",
+                                "TEKRAR DENE 🔄"
+                            );
+                        } else {
+                            addFloatingText(player.x, player.y, "EYVAH!", "#f43f5e");
+                            resetPositions();
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateEffects(dt) {
+            if (turboTimer > 0) {
+                turboTimer -= dt;
+                if (turboTimer <= 0) {
+                    turboTimer = 0;
+                }
+                updateHUD();
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 28 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        // --- 8. ÖZEL VEKTÖR ÇİZİM FONKSİYONLARI (CANVAS ART) ---
+        function drawMaze() {
+            const cfg = LEVEL_CONFIGS[currentLevelIdx];
+
+            ctx.fillStyle = '#070b14';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cell = grid[r][c];
+                    const x = c * tileSize;
+                    const y = r * tileSize;
+
+                    if (cell === '#') {
+                        const pad = tileSize * 0.12;
+                        ctx.fillStyle = '#111827';
+                        ctx.strokeStyle = cfg.wallColor;
+                        ctx.lineWidth = Math.max(1.5, tileSize * 0.08);
+                        ctx.beginPath();
+                        ctx.roundRect(x + pad, y + pad, tileSize - pad * 2, tileSize - pad * 2, tileSize * 0.25);
+                        ctx.fill();
+                        ctx.stroke();
+                    } else if (cell === '.') {
+                        drawOlive(x + tileSize / 2, y + tileSize / 2, tileSize * 0.16, false);
+                    } else if (cell === 'o') {
+                        drawOlive(x + tileSize / 2, y + tileSize / 2, tileSize * 0.21, true);
+                    } else if (cell === 'P') {
+                        drawPizzaSlice(x + tileSize / 2, y + tileSize / 2, tileSize * 0.38);
+                    } else if (cell === 'T') {
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                        ctx.beginPath();
+                        ctx.arc(x + tileSize / 2, y + tileSize / 2, tileSize * 0.18, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        function drawOlive(cx, cy, radius, isGreen) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-0.35);
+
+            ctx.fillStyle = isGreen ? '#65a30d' : '#1e1b4b';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, radius * 1.25, radius * 0.9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = isGreen ? '#bef264' : '#4338ca';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(-radius * 0.35, -radius * 0.28, radius * 0.35, radius * 0.16, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (isGreen) {
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(radius * 0.75, 0, radius * 0.35, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawPizzaSlice(cx, cy, size) {
+            const pulse = 1 + Math.sin(globalTime * 7) * 0.12;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(pulse, pulse);
+            ctx.rotate(Math.sin(globalTime * 3) * 0.15);
+
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.moveTo(0, -size);
+            ctx.lineTo(size * 0.85, size * 0.75);
+            ctx.lineTo(-size * 0.85, size * 0.75);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = size * 0.28;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-size * 0.8, size * 0.75);
+            ctx.lineTo(size * 0.8, size * 0.75);
+            ctx.stroke();
+
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(0, -size * 0.15, size * 0.18, 0, Math.PI * 2);
+            ctx.arc(-size * 0.28, size * 0.35, size * 0.16, 0, Math.PI * 2);
+            ctx.arc(size * 0.26, size * 0.3, size * 0.17, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawBubblesOnMotorbike() {
+            if (player.invulnTimer > 0 && Math.floor(globalTime * 16) % 2 === 0) return;
+
+            const cx = (player.x + 0.5) * tileSize;
+            const cy = (player.y + 0.5) * tileSize;
+            const r = tileSize * 0.46;
+            const bounce = Math.sin(globalTime * 18) * (tileSize * 0.03);
+
+            ctx.save();
+            ctx.translate(cx, cy + bounce);
+
+            if (turboTimer > 0) {
+                ctx.strokeStyle = `hsl(${(globalTime * 360) % 360}, 95%, 60%)`;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            ctx.scale(player.facing, 1);
+
+            // Tekerlekler
+            const wheelR = r * 0.32;
+            const wheelY = r * 0.62;
+            [-r * 0.55, r * 0.55].forEach((wx) => {
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#f472b6';
+                ctx.beginPath();
+                ctx.arc(wx, wheelY, wheelR * 0.45, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Scooter Gövdesi
+            ctx.fillStyle = '#ec4899';
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.72, r * 0.15, r * 1.42, r * 0.42, r * 0.2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = r * 0.16;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(r * 0.42, r * 0.25);
+            ctx.lineTo(r * 0.28, -r * 0.22);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(r * 0.68, r * 0.25, r * 0.14, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bubbles Elbise
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.25, -r * 0.25, r * 0.48, r * 0.45, 4);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-r * 0.25, -r * 0.05, r * 0.48, r * 0.1);
+
+            // Sarı İkili At Kuyruğu
+            ctx.fillStyle = '#facc15';
+            const hairWave = Math.sin(globalTime * 15) * (r * 0.08);
+            ctx.beginPath();
+            ctx.arc(-r * 0.55, -r * 0.55 + hairWave, r * 0.26, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(-r * 0.15, -r * 0.85, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(-r * 0.36, -r * 0.55, r * 0.09, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kafa & Büyük Mavi Göz
+            ctx.fillStyle = '#fed7aa';
+            ctx.beginPath();
+            ctx.arc(0, -r * 0.48, r * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.arc(0, -r * 0.56, r * 0.42, Math.PI, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(r * 0.18, -r * 0.45, r * 0.17, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(r * 0.21, -r * 0.45, r * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(r * 0.23, -r * 0.45, r * 0.07, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(r * 0.18, -r * 0.49, r * 0.04, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#9a3412';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(r * 0.14, -r * 0.28, r * 0.09, 0.1, Math.PI * 0.85);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawBeanMonsters() {
+            const isScared = turboTimer > 0;
+            const flashWhite = isScared && turboTimer < 2.2 && Math.floor(globalTime * 10) % 2 === 0;
+
+            monsters.forEach((m, idx) => {
+                if (m.eatenCooldown > 0) return;
+
+                const cx = (m.x + 0.5) * tileSize;
+                const cy = (m.y + 0.5) * tileSize;
+                const r = tileSize * 0.44;
+                const march = Math.sin(globalTime * 14 + idx);
+                const wobble = march * 0.08;
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(wobble);
+
+                // Demir Çizmeler
+                const legSwing = march * (r * 0.24);
+                ctx.strokeStyle = isScared ? '#38bdf8' : '#94a3b8';
+                ctx.lineWidth = Math.max(2.2, r * 0.18);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.22, r * 0.52);
+                ctx.lineTo(-r * 0.3 + legSwing, r * 0.9);
+                ctx.moveTo(r * 0.22, r * 0.52);
+                ctx.lineTo(r * 0.3 - legSwing, r * 0.9);
+                ctx.stroke();
+
+                // Şövalye Kılıcı
+                ctx.save();
+                const swordAngle = isScared ? 0.8 + Math.sin(globalTime * 25) * 0.2 : -0.35 + march * 0.15;
+                ctx.translate(r * 0.62, r * 0.1);
+                ctx.rotate(swordAngle);
+                ctx.fillStyle = isScared ? '#93c5fd' : '#f1f5f9';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.07, 0);
+                ctx.lineTo(0, -r * 0.85);
+                ctx.lineTo(r * 0.07, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(-r * 0.18, -r * 0.04, r * 0.36, r * 0.09);
+                ctx.restore();
+
+                // Kuru Fasulye Gövde
+                ctx.fillStyle = flashWhite ? '#e2e8f0' : isScared ? '#1d4ed8' : m.bodyColor;
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.15, -r * 0.72);
+                ctx.bezierCurveTo(r * 0.75, -r * 0.82, r * 0.82, r * 0.72, -r * 0.15, r * 0.68);
+                ctx.bezierCurveTo(-r * 0.72, r * 0.62, -r * 0.32, r * 0.14, -r * 0.32, 0);
+                ctx.bezierCurveTo(-r * 0.32, -r * 0.14, -r * 0.72, -r * 0.62, -r * 0.15, -r * 0.72);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = flashWhite ? '#94a3b8' : isScared ? '#60a5fa' : m.highlight;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Göğüs Zırh Plakası
+                ctx.fillStyle = isScared ? 'rgba(96, 165, 250, 0.35)' : 'rgba(148, 163, 184, 0.45)';
+                ctx.beginPath();
+                ctx.ellipse(r * 0.1, r * 0.22, r * 0.35, r * 0.26, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Miğfer Sorgucu
+                ctx.fillStyle = isScared ? '#60a5fa' : m.plumeColor;
+                ctx.beginPath();
+                ctx.ellipse(-r * 0.05, -r * 0.88, r * 0.34, r * 0.16, -0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Çelik Miğfer
+                ctx.fillStyle = flashWhite ? '#cbd5e1' : isScared ? '#2563eb' : '#cbd5e1';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(r * 0.08, -r * 0.34, r * 0.46, Math.PI, 0);
+                ctx.lineTo(r * 0.54, -r * 0.05);
+                ctx.lineTo(-r * 0.38, -r * 0.05);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Vizör & Gözler
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-r * 0.22, -r * 0.32, r * 0.64, r * 0.17);
+
+                ctx.fillStyle = isScared ? '#ef4444' : '#fef08a';
+                ctx.beginPath();
+                ctx.arc(-r * 0.02, -r * 0.23, r * 0.07, 0, Math.PI * 2);
+                ctx.arc(r * 0.26, -r * 0.23, r * 0.07, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Arma Kalkanı
+                ctx.save();
+                ctx.translate(-r * 0.52, r * 0.18);
+                ctx.fillStyle = isScared ? '#1e40af' : m.shieldColor;
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.26, -r * 0.28);
+                ctx.lineTo(r * 0.26, -r * 0.28);
+                ctx.lineTo(r * 0.24, r * 0.12);
+                ctx.lineTo(0, r * 0.38);
+                ctx.lineTo(-r * 0.24, r * 0.12);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.08, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.restore();
+            });
+        }
+
+        function drawEffects() {
+            particles.forEach((p) => {
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            floatingTexts.forEach((ft) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.font = `bold ${Math.max(11, Math.floor(tileSize * 0.45))}px Fredoka, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+        }
+
+        // --- 9. ANA OYUN DÖNGÜSÜ ---
+        function gameLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            globalTime += dt;
+
+            if (gameState === 'PLAYING') {
+                updatePlayer(dt);
+                updateMonsters(dt);
+                updateEffects(dt);
+            }
+
+            drawMaze();
+            drawEffects();
+            drawBeanMonsters();
+            drawBubblesOnMotorbike();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- 10. KONTROLLER (KLAVYE, EKRAN D-PAD VE SWIPE KAYDIRMA) ---
+        function setDirection(dir) {
+            sfx.init();
+            player.nextDir = dir;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') setDirection(DIRS.UP);
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setDirection(DIRS.DOWN);
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') setDirection(DIRS.LEFT);
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setDirection(DIRS.RIGHT);
+        });
+
+        function bindDpadButton(id, dir) {
+            const btn = document.getElementById(id);
+            const trigger = (e) => {
+                if (e.cancelable) e.preventDefault();
+                e.stopPropagation();
+                btn.classList.add('active');
+                setDirection(dir);
+            };
+            const release = (e) => {
+                if (e.cancelable) e.preventDefault();
+                btn.classList.remove('active');
+            };
+            btn.addEventListener('touchstart', trigger, { passive: false });
+            btn.addEventListener('touchend', release, { passive: false });
+            btn.addEventListener('touchcancel', release, { passive: false });
+            btn.addEventListener('pointerdown', trigger);
+            btn.addEventListener('pointerup', release);
+            btn.addEventListener('pointerleave', release);
+        }
+
+        bindDpadButton('btnUp', DIRS.UP);
+        bindDpadButton('btnDown', DIRS.DOWN);
+        bindDpadButton('btnLeft', DIRS.LEFT);
+        bindDpadButton('btnRight', DIRS.RIGHT);
+
+        // Android Dokunmatik Kaydırma (Swipe) Kontrolü
+        let touchStartX = null;
+        let touchStartY = null;
+
+        function handleTouchStart(e) {
+            if (gameState !== 'PLAYING') return;
+            if (e.cancelable) e.preventDefault();
+            if (e.touches && e.touches.length > 0) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }
+        }
+
+        function handleTouchMove(e) {
+            if (gameState !== 'PLAYING') return;
+            if (e.cancelable) e.preventDefault();
+            if (touchStartX === null || touchStartY === null || !e.touches || e.touches.length === 0) return;
+
+            const curX = e.touches[0].clientX;
+            const curY = e.touches[0].clientY;
+            const dx = curX - touchStartX;
+            const dy = curY - touchStartY;
+            const minSwipe = 16;
+
+            if (Math.abs(dx) >= minSwipe || Math.abs(dy) >= minSwipe) {
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    setDirection(dx > 0 ? DIRS.RIGHT : DIRS.LEFT);
+                } else {
+                    setDirection(dy > 0 ? DIRS.DOWN : DIRS.UP);
+                }
+                touchStartX = curX;
+                touchStartY = curY;
+            }
+        }
+
+        function handleTouchEnd(e) {
+            if (gameState === 'PLAYING' && e.cancelable) e.preventDefault();
+            touchStartX = null;
+            touchStartY = null;
+        }
+
+        canvasContainer.addEventListener('touchstart', handleTouchStart, { passive: false });
+        canvasContainer.addEventListener('touchmove', handleTouchMove, { passive: false });
+        canvasContainer.addEventListener('touchend', handleTouchEnd, { passive: false });
+        canvasContainer.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+        // --- 11. MODAL VE BUTON OLAYLARI ---
+        function showModal(emoji, title, subtitle, primaryText) {
+            document.getElementById('modalEmoji').textContent = emoji;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalSubtitle').textContent = subtitle;
+            document.getElementById('modalScore').textContent = score;
+            document.getElementById('modalPrimaryBtn').textContent = primaryText;
+            messageOverlay.classList.remove('hidden');
+        }
+
+        function hideModal() {
+            messageOverlay.classList.add('hidden');
+        }
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            sfx.init();
+            score = 0;
+            lives = 3;
+            loadLevel(selectedStartLevel);
+            startOverlay.classList.add('hidden');
+            hideModal();
+            gameState = 'PLAYING';
+        });
+
+        document.getElementById('modalPrimaryBtn').addEventListener('click', () => {
+            sfx.init();
+            hideModal();
+            if (gameState === 'PAUSED') {
+                gameState = 'PLAYING';
+            } else if (gameState === 'LEVEL_CLEAR') {
+                loadLevel(currentLevelIdx + 1);
+                gameState = 'PLAYING';
+            } else if (gameState === 'GAME_OVER' || gameState === 'VICTORY') {
+                score = 0;
+                lives = 3;
+                loadLevel(0);
+                gameState = 'PLAYING';
+            }
+        });
+
+        document.getElementById('modalMenuBtn').addEventListener('click', () => {
+            hideModal();
+            startOverlay.classList.remove('hidden');
+            gameState = 'MENU';
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                showModal("⏸️", "OYUN DURAKLATILDI", "Motorunu dinlendiriyorsun Bubbles. Hazır olduğunda devam et!", "DEVAM ET ▶️");
+            } else if (gameState === 'PAUSED') {
+                hideModal();
+                gameState = 'PLAYING';
+            }
+        });
+
+        document.getElementById('muteBtn').addEventListener('click', () => {
+            sfx.init();
+            const isMuted = sfx.toggleMute();
+            document.getElementById('soundOnIcon').classList.toggle('hidden', isMuted);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', !isMuted);
+        });
+
+        // Başlangıç kurulumu
+        window.onload = function () {
+            buildLevelSelector();
+            resizeCanvas();
+            loadLevel(0);
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>

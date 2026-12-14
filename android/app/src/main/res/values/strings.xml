@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Zeytin Avcisi Balonjuk</string>
+    <string name="title_activity_main">Zeytin Avcisi Balonjuk</string>
+    <string name="package_name">com.balonjuk.zeytinavcisi</string>
+    <string name="custom_url_scheme">com.balonjuk.zeytinavcisi</string>
+</resources>
